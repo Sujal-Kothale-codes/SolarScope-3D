@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solar System With Agy - 3D Interactive Observatory</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- 3D WebGL Canvas Container -->
+  <div id="canvas-container"></div>
+
+  <!-- HUD & UI Overlay Layer -->
+  <div class="ui-layer">
+    
+    <!-- Top Header -->
+    <header class="app-header interactive">
+      <div class="brand-section">
+        <div class="brand-logo-glow">☀️</div>
+        <div class="brand-text">
+          <h1>Solar System With Agy</h1>
+          <p>Heliocentric 3D Observatory</p>
+        </div>
+      </div>
+
+      <!-- Quick Celestial Navigator Bar -->
+      <nav class="celestial-selector-bar" id="celestial-chips">
+        <button class="celestial-chip" data-id="sun">
+          <span class="chip-dot" style="background: #ffaa00;"></span>Sun
+        </button>
+        <button class="celestial-chip" data-id="mercury">
+          <span class="chip-dot" style="background: #a3a3a3;"></span>Mercury
+        </button>
+        <button class="celestial-chip" data-id="venus">
+          <span class="chip-dot" style="background: #e8b86d;"></span>Venus
+        </button>
+        <button class="celestial-chip" data-id="earth">
+          <span class="chip-dot" style="background: #38bdf8;"></span>Earth
+        </button>
+        <button class="celestial-chip" data-id="moon">
+          <span class="chip-dot" style="background: #cbd5e1;"></span>Moon
+        </button>
+        <button class="celestial-chip" data-id="mars">
+          <span class="chip-dot" style="background: #ef4444;"></span>Mars
+        </button>
+        <button class="celestial-chip" data-id="asteroidBelt">
+          <span class="chip-dot" style="background: #94a3b8;"></span>Asteroid Belt
+        </button>
+        <button class="celestial-chip" data-id="jupiter">
+          <span class="chip-dot" style="background: #d97706;"></span>Jupiter
+        </button>
+        <button class="celestial-chip" data-id="saturn">
+          <span class="chip-dot" style="background: #eab308;"></span>Saturn
+        </button>
+        <button class="celestial-chip" data-id="uranus">
+          <span class="chip-dot" style="background: #06b6d4;"></span>Uranus
+        </button>
+        <button class="celestial-chip" data-id="neptune">
+          <span class="chip-dot" style="background: #3b82f6;"></span>Neptune
+        </button>
+      </nav>
+    </header>
+
+    <!-- Camera View Presets (Side, Top, Front, Reset) -->
+    <div class="view-controls-panel interactive">
+      <div class="control-pill-group">
+        <button class="control-btn" id="btn-side-view" title="Side View along orbital plane">
+          📐 Side View
+        </button>
+        <button class="control-btn" id="btn-top-view" title="Top View looking down at orbits">
+          🛰️ Top View
+        </button>
+        <button class="control-btn" id="btn-front-view" title="Front Angled Perspective">
+          🔭 Front View
+        </button>
+        <button class="control-btn" id="btn-reset-view" title="Reset Global Overview">
+          🌐 Overview
+        </button>
+      </div>
+    </div>
+
+    <!-- HUD Helper Tooltip -->
+    <div class="hud-legend">
+      💡 Tip: Click any celestial body or chip to zoom in. Drag to rotate • Scroll to zoom.
+    </div>
+
+    <!-- Bottom Simulation Dock -->
+    <div class="bottom-dock interactive">
+      <button class="dock-btn" id="btn-play-pause">
+        <span id="play-pause-icon">⏸️</span> <span id="play-pause-text">Pause</span>
+      </button>
+
+      <div class="dock-divider"></div>
+
+      <div class="speed-control-group">
+        <span>Speed</span>
+        <input type="range" class="speed-slider" id="speed-slider" min="0.1" max="4.0" step="0.1" value="1.0">
+        <span id="speed-display">1.0x</span>
+      </div>
+
+      <div class="dock-divider"></div>
+
+      <button class="dock-btn active" id="btn-toggle-orbits">
+        ⭕ Orbits
+      </button>
+
+      <button class="dock-btn active" id="btn-toggle-labels">
+        🏷️ Labels
+      </button>
+
+      <div class="dock-divider"></div>
+
+      <button class="dock-btn" id="btn-zoom-in" title="Zoom In">
+        🔍 +
+      </button>
+      <button class="dock-btn" id="btn-zoom-out" title="Zoom Out">
+        🔎 −
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Collapsible Telemetry Side Panel -->
+  <aside class="side-panel interactive" id="telemetry-panel">
+    <div class="panel-header">
+      <div class="panel-header-top">
+        <span class="planet-badge" id="panel-badge">Celestial Object</span>
+        <button class="panel-close-btn" id="btn-close-panel" title="Collapse Panel">✕</button>
+      </div>
+      <h2 class="panel-title" id="panel-name">Earth</h2>
+      <p class="panel-subtitle" id="panel-description">Dynamic terrestrial world supporting life and liquid oceans.</p>
+      
+      <div class="panel-actions">
+        <button class="zoom-out-btn" id="btn-panel-zoom-out">
+          🔎 Zoom Out & Collapse
+        </button>
+      </div>
+    </div>
+
+    <div class="panel-content">
+      
+      <!-- Distance From Sun Card (PROMINENT LIGHT-YEARS DISPLAY) -->
+      <div class="telemetry-card" style="--card-accent: #00e5ff;">
+        <div class="card-label">
+          <span>✨</span> Distance From Sun
+        </div>
+        <div class="primary-stat-value" id="panel-distance-ly">
+          0.00001581 ly
+        </div>
+        <div class="sub-stat-row">
+          <span>Scientific: <strong id="panel-distance-sci">1.581 × 10⁻⁵ ly</strong></span>
+          <span>AU: <strong id="panel-distance-au">1.000 AU</strong></span>
+          <span>Km: <strong id="panel-distance-km">149.6M km</strong></span>
+        </div>
+      </div>
+
+      <!-- Celestial Mass Card -->
+      <div class="telemetry-card" style="--card-accent: #ffaa00;">
+        <div class="card-label">
+          <span>⚖️</span> Mass
+        </div>
+        <div class="primary-stat-value" id="panel-mass-kg">
+          5.972 × 10²⁴ kg
+        </div>
+        <div class="sub-stat-row">
+          <span>Relative: <strong id="panel-mass-earth">1.000 × Earth</strong></span>
+        </div>
+      </div>
+
+      <!-- Weather Components & Atmospheric System Card -->
+      <div class="telemetry-card" style="--card-accent: #38bdf8;">
+        <div class="card-label">
+          <span>🌪️</span> Weather & Atmosphere
+        </div>
+        <p style="font-size: 13px; line-height: 1.5; color: var(--text-main);" id="panel-weather-summary">
+          Dynamic nitrogen-oxygen atmosphere sustaining an active global water cycle.
+        </p>
+
+        <!-- Visual Bar for Composition -->
+        <div class="atmosphere-bar-container" id="panel-atmosphere-bar"></div>
+
+        <!-- Gas Breakdown List -->
+        <div class="composition-list" id="panel-composition-list"></div>
+
+        <!-- Temperature Metrics Grid -->
+        <div class="temp-grid" id="panel-temp-grid">
+          <div class="temp-box">
+            <div class="temp-box-label">Min Temp</div>
+            <div class="temp-box-value" id="panel-temp-min">-89 °C</div>
+          </div>
+          <div class="temp-box">
+            <div class="temp-box-label">Avg Temp</div>
+            <div class="temp-box-value" id="panel-temp-avg">15 °C</div>
+          </div>
+          <div class="temp-box">
+            <div class="temp-box-label">Max Temp</div>
+            <div class="temp-box-value" id="panel-temp-max">57 °C</div>
+          </div>
+        </div>
+
+        <!-- Wind & Pressure Specs -->
+        <div class="weather-feature-item">
+          <strong>Winds & Jet Streams:</strong> <span id="panel-weather-winds">0 to 400 km/h</span>
+        </div>
+        <div class="weather-feature-item">
+          <strong>Atmospheric Pressure:</strong> <span id="panel-weather-pressure">1.013 bar</span>
+        </div>
+        <div class="weather-feature-item">
+          <strong>Weather Phenomena:</strong> <span id="panel-weather-phenomena">Cyclones, auroras, thunderstorms.</span>
+        </div>
+      </div>
+
+      <!-- Orbital & Physical Telemetry Grid -->
+      <div class="telemetry-card" style="--card-accent: #c084fc;">
+        <div class="card-label">
+          <span>🪐</span> Physical & Orbital Metrics
+        </div>
+        <div class="metrics-grid">
+          <div class="metric-card-mini">
+            <div class="mini-label">Equatorial Diameter</div>
+            <div class="mini-val" id="panel-metric-diameter">12,742 km</div>
+          </div>
+          <div class="metric-card-mini">
+            <div class="mini-label">Orbital Period (Year)</div>
+            <div class="mini-val" id="panel-metric-orbit">365.25 Days</div>
+          </div>
+          <div class="metric-card-mini">
+            <div class="mini-label">Rotation Period (Day)</div>
+            <div class="mini-val" id="panel-metric-rotation">24 Hours</div>
+          </div>
+          <div class="metric-card-mini">
+            <div class="mini-label">Surface Gravity</div>
+            <div class="mini-val" id="panel-metric-gravity">9.81 m/s²</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- Local Script Dependencies -->
+  <script src="lib/three.min.js"></script>
+  <script src="lib/OrbitControls.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/textures.js"></script>
+  <script src="js/solar-system.js"></script>
+  <script src="js/controls.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
